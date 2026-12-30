@@ -1,0 +1,23 @@
+name: Studio checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit tests (GitHub API mocked)
+        run: python -m unittest discover -s tests_studio -p 'test_*.py' -v
+      - name: Compile Python sources
+        run: python -m compileall -q repo_studio.py library_support.py path_support.py tests_studio tools
